@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Chibi Snow Dash — minigames platformer với công chibi tóc trắng mắt xanh trên băng tuyết.">
+<title>Chibi Snow Dash — Mina trên băng tuyết</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="stage">
+  <div class="frame">
+    <canvas id="game" width="960" height="540" aria-label="Game canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" aria-label="HUD">
+      <div class="hud-left">
+        <div id="hud-hearts" class="hearts"><span>♥</span><span>♥</span><span>♥</span></div>
+      </div>
+      <div class="hud-center">
+        <span class="hud-pill">⭐ <span id="hud-stars">0/0</span></span>
+        <span class="hud-pill">⏱ <span id="hud-time">00:00</span></span>
+      </div>
+      <div class="hud-right">
+        <span class="hud-pill score"><b id="hud-score">0</b> pts</span>
+        <button id="btn-mute" class="btn-mini">🔊 Sound</button>
+        <button id="btn-pause" class="btn-mini">⏸</button>
+      </div>
+    </div>
+
+    <!-- touch controls -->
+    <div id="touch-controls" aria-hidden="true">
+      <div class="tc-left">
+        <button id="btn-left" class="tc-btn" aria-label="Chạy trái">◀</button>
+        <button id="btn-right" class="tc-btn" aria-label="Chạy phải">▶</button>
+      </div>
+      <button id="btn-jump" class="tc-btn tc-jump" aria-label="Nhảy">🦘</button>
+    </div>
+
+    <!-- overlays -->
+    <div id="overlay-title" class="overlay">
+      <img src="images/splash.jpg" alt="Ảnh nhân vật Chibi tuyết">
+      <div class="overlay-shade"></div>
+      <div class="overlay-content title">
+        <div class="kicker">❄ MINIGAME PLATFORMER ❄</div>
+        <h1>Chibi<br>Snow Dash</h1>
+        <p class="subtitle">Mina — bạn nhỏ anime tóc trắng mắt xanh —<br>chạy qua mạo hiểm trên băng tuyết 🧊</p>
+        <div class="howto">
+          <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> chạy</span>
+          <span><kbd>Space</kbd> nhảy</span>
+          <span><kbd>P</kbd>/<kbd>Esc</kbd> tạm dừng</span>
+          <span><kbd>M</kbd> tắt tiếng</span>
+        </div>
+        <button id="btn-start" class="btn-primary">▶ Bắt đầu chạy</button>
+        <p class="tiny">Nhặt sao ⭐ để ăn điểm • Ném qua penguin 🐧 • Tránh gai ❄️ • Chạy tới cờ 🚩</p>
+      </div>
+    </div>
+
+    <div id="overlay-pause" class="overlay">
+      <div class="overlay-content">
+        <h2>⏸ Tạm dừng</h2>
+        <p>Mina đang cố giữ tâm thế. 🧦</p>
+        <div class="row">
+          <button id="btn-resume" class="btn-primary">▶ Tiếp tục</button>
+          <button id="btn-restart-p" class="btn-ghost">🔄 Làm lại</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-gameover" class="overlay">
+      <div class="overlay-content">
+        <h2>💔 Game Over</h2>
+        <p>Mina đã thấm mệt lắm lắm…</p>
+        <div class="stats-box">
+          <div><span id="go-score">0</span><small>điểm</small></div>
+          <div><span id="go-time">00:00</span><small>thời gian</small></div>
+          <div><span id="go-stars">0/0</span><small>sao</small></div>
+        </div>
+        <button id="btn-retry" class="btn-primary">🔄 Làm lại từ đầu</button>
+      </div>
+    </div>
+
+    <div id="overlay-win" class="overlay">
+      <div class="overlay-content">
+        <div class="trophy">🏆</div>
+        <h2>🎉 Chạy xong!</h2>
+        <p>Mina đánh bay trên băng tuyết tới cờ đích!</p>
+        <div class="stats-box">
+          <div><span id="win-stars">0/0</span><small>sao</small></div>
+          <div><span id="win-time">00:00</span><small>thời gian</small></div>
+          <div><span id="win-bonus">+0</span><small>bonus</small></div>
+        </div>
+        <div class="final-score">TỔNG: <b id="win-score">0</b> điểm</div>
+        <button id="btn-replay" class="btn-primary">🔄 Chạy lần nữa</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="help" class="help">
+      <h3>Cách chơi</h3>
+      <ul>
+        <li><b>Chạy</b> — ←/→ hoặc A/D</li>
+        <li><b>Nhảy</b> — Space / W / ↑ (nhảy thật ngắn: nhả sớm)</li>
+        <li><b>Phím P / Esc</b> — Tạm dừng • <kbd>M</kbd> tắt tiếng</li>
+        <li><b>Penguin 🐧</b> — nhảy đè để ăn điểm (50), ghé bên cạnh sẽ bị thua 1 tim</li>
+        <li><b>Băng trơn</b> ❄️ — trượt nhiều hơn tuyết (dễ trượt nhưng gần đích)</li>
+      </ul>
+      <button id="btn-how" class="btn-ghost">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>🧊 Chibi Snow Dash</span> • <span>Mục tiêu: chạy tới cờ đích, nhặt sao, tránh penguin + gai</span> • <span>v1.0</span>
+</footer>
+
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
