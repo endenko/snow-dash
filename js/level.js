@@ -15,9 +15,9 @@
   function buildLevel() {
     const tiles = makeBlank(COLS, ROWS);
 
-    // ground: cols 0..41 snow, 42..50 pit, 51..99 snow
+    // ground: cols 0..42 snow, 43..45 pit (120px — comfortably clearable with a full jump), 46..99 snow
     for (let c = 0; c < COLS; c++) {
-      const inPit = c >= 42 && c <= 50;
+      const inPit = c >= 43 && c <= 45;
       if (!inPit) {
         put(tiles, 12, c, '#');
         put(tiles, 13, c, '#');
@@ -45,10 +45,10 @@
       for (let c = from; c <= to; c++) put(tiles, row, c, '#');
     });
 
-    // stars
+    // stars — grounded row 11 (run through them) + airborne rows 7-9 (jump to reach)
     const stars = [
-      [8, 10], [15, 8], [24, 8], [45, 8], [57, 5],
-      [66, 10], [88, 9], [94, 10], [72, 5], [33, 7],
+      [8, 11], [24, 11], [66, 11], [94, 11],
+      [15, 8], [33, 7], [45, 8], [57, 8], [72, 9], [88, 9],
     ];
     stars.forEach(([c, r]) => put(tiles, r, c, '*'));
 

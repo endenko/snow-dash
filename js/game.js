@@ -632,5 +632,14 @@
     requestAnimationFrame(loop);
   }
 
+  // expose read-only debug state (used by tests/tooling)
+  GD._debug = function () {
+    return {
+      mode, camX, hearts, score, starsTaken: stars ? stars.filter((s) => s.taken).length : 0,
+      player: player ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy, dir: player.dir, grounded: player.grounded } : null,
+      penguins: penguins ? penguins.map((p) => ({ x: p.x, y: p.groundY - p.h, w: p.w, h: p.h, squashed: p.squashTimer > 0 })) : [],
+    };
+  };
+
   init();
 })();

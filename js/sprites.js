@@ -696,5 +696,14 @@ function drawParticles(ctx, parts) {
 }
 
 global.GD = global.GD || {};
-global.GD.sprites = { drawBackground, drawTile, drawSpike, drawStar, drawFlag, drawPenguin, drawChibi, makeSnowFlakes, drawSnowFlakes, makeBurst, updateParticles, drawParticles };
+const pixel = global.GD && global.GD.pixel;
+
+function pTile(ctx, sx, sy, char, size) { if (pixel) pixel.drawTilePixel(ctx, sx, sy, char, size); else drawTile(ctx, sx, sy, char, size); }
+function pSpike(ctx, sx, sy, size) { if (pixel) pixel.drawSpikePixel(ctx, sx, sy, size); else drawSpike(ctx, sx, sy, size); }
+function pStar(ctx, cx, cy, size, time) { if (pixel) pixel.drawStarPixel(ctx, cx, cy, size, time); else drawStar(ctx, cx, cy, size, time); }
+function pFlag(ctx, x, groundY, time) { if (pixel) pixel.drawFlagPixel(ctx, x, groundY, time); else drawFlag(ctx, x, groundY, time); }
+function pPenguin(ctx, x, groundY, flip, anim, squashed) { if (pixel) pixel.drawPenguinPixel(ctx, x, groundY, flip, anim, squashed); else drawPenguin(ctx, x, groundY, flip, anim, squashed); }
+function pChibi(ctx, x, groundY, opts) { if (pixel) pixel.drawChibiPixel(ctx, x, groundY, opts); else drawChibi(ctx, x, groundY, opts); }
+
+global.GD.sprites = { drawBackground, drawTile: pTile, drawSpike: pSpike, drawStar: pStar, drawFlag: pFlag, drawPenguin: pPenguin, drawChibi: pChibi, makeSnowFlakes, drawSnowFlakes, makeBurst, updateParticles, drawParticles };
 })(typeof window !== 'undefined' ? window : globalThis);
