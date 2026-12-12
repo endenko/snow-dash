@@ -214,7 +214,14 @@ function bindInput() {
     const k = e.key.toLowerCase();
     if (k === 'arrowleft' || k === 'a') keys.left = true;
     if (k === 'arrowright' || k === 'd') keys.right = true;
-    if (k === ' ' || k === 'arrowup' || k === 'w') { keys.jump = true; jumpPressed = true; e.preventDefault(); }
+    if (k === ' ' || k === 'arrowup' || k === 'w' || k === 'enter') {
+      if (mode === 'title' || mode === 'won' || mode === 'gameover') {
+        startGame();
+      } else {
+        keys.jump = true; jumpPressed = true;
+      }
+      e.preventDefault();
+    }
     if (k === 'p' || k === 'escape') { if (mode === 'playing') pause(); else if (mode === 'paused') resume(); }
     if (k === 'm') toggleMute();
   });

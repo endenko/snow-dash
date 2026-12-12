@@ -43,44 +43,45 @@ export function drawBackground(ctx, camX, width, height, time, stars) {
   drawTrees(ctx, camX * 0.45, width, height, time);
 }
 
-function drawMountains(ctx, offset, w, h, color, baseY, alpha) {
+function drawMountains(ctx, parallaxX, w, h, color, baseY, alpha) {
   ctx.fillStyle = color;
   ctx.globalAlpha = alpha;
   const base = h * baseY;
+  const period = 380;
+  const offset = ((parallaxX % period) + period) % period;
   ctx.beginPath();
-  ctx.moveTo(0, base);
-  const step = 220;
-  for (let x = -step; x < w + step; x += step) {
-    const xN = (x + offset) % (w + 400);
-    const peakH = 120 + Math.sin((x + offset * 0.7) * 0.013) * 60;
-    const peakX = xN - step * 0.5;
-    ctx.lineTo(peakX, base - peakH);
-    ctx.lineTo(xN + step * 0.5, base);
+  ctx.moveTo(0, h);
+  for (let i = -1; i < w / period + 1; i++) {
+    const x0 = i * period - offset;
+    const midX = x0 + period / 2;
+    const seed = i * 1.7 + 0.4;
+    const peakH = 110 + Math.abs(Math.sin(seed)) * 120;
+    ctx.lineTo(midX - 140, base);
+    ctx.lineTo(midX, base - peakH);
+    ctx.lineTo(midX + 140, base);
   }
-  ctx.lineTo(w, base);
   ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
   ctx.closePath();
   ctx.fill();
   ctx.globalAlpha = 1;
 }
 
-function drawTrees(ctx, offset, w, h, time) {
-  const baseY = h * 0.9;
-  const step = 130;
+function drawTrees(ctx, parallaxX, w, h, time) {
+  const baseY = h * 0.905;
+  const period = 150;
+  const offset = ((parallaxX % period) + period) % period;
   ctx.fillStyle = '#0d2c3d';
-  for (let i = 0; i < Math.ceil(w / step) + 3; i++) {
-    const x = ((i * step - offset) % (w + 260) + (w + 260)) % (w + 260) - 130;
-    const treeH = 60 + (i % 3) * 22;
-    const treeW = 34 + (i % 2) * 12;
-    const cx = x;
+  for (let i = -1; i < w / period + 2; i++) {
+    const cx = i * period + period / 2 - offset;
+    const seed = i * 2.3 + 0.7;
+    const treeH = 55 + Math.abs(Math.sin(seed)) * 38;
+    const treeW = 34 + Math.abs(Math.cos(seed * 1.3)) * 14;
     ctx.beginPath();
     ctx.moveTo(cx, baseY - treeH);
     ctx.lineTo(cx - treeW / 2, baseY);
     ctx.lineTo(cx + treeW / 2, baseY);
     ctx.closePath();
     ctx.fill();
-    // snowy cap
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.beginPath();
     ctx.moveTo(cx, baseY - treeH);
