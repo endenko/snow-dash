@@ -271,8 +271,8 @@ function physics(dt) {
   const axis = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (axis !== 0) {
     player.dir = axis;
-    const accel = player.grounded ? CONFIG.runAccel : CONFIG.airAccel;
-    player.vx = accel(player.vx, axis * CONFIG.maxRun, accel, dt);
+    const accelRate = player.grounded ? CONFIG.runAccel : CONFIG.airAccel;
+    player.vx = accel(player.vx, axis * CONFIG.maxRun, accelRate, dt);
   } else {
     const friction = player.onIce ? CONFIG.iceFriction : CONFIG.snowFriction;
     player.vx = accel(player.vx, 0, friction, dt);
@@ -516,7 +516,7 @@ function render() {
       frame: player.anim,
       pose,
       alpha: blink ? 0.35 : 1,
-      scale: 1,
+      scale: 1.3,
     });
   }
 
