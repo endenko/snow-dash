@@ -1,67 +1,40 @@
-// Pure helpers — tested with node --test
+// Pure helpers — no imports, attaches to window.GD (browser) / globalThis (node vm tests)
+(function (global) {
+  const utils = {};
 
-export function clamp(v, min, max) {
-  return Math.min(max, Math.max(min, v));
-}
+  utils.clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  utils.lerp = (a, b, t) => a + (b - a) * t;
 
-export function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
+  utils.aabb = (ax, ay, aw, ah, bx, by, bw, bh) =>
+    ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 
-export function aabb(ax, ay, aw, ah, bx, by, bw, bh) {
-  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-}
-
-export function accel(current, target, delta, dt) {
   // Moves `current` toward `target` at `delta` px/s per second. Never overshoots.
-  if (current < target) return Math.min(target, current + delta * dt);
-  if (current > target) return Math.max(target, current - delta * dt);
-  return current;
-}
+  utils.accel = (current, target, delta, dt) => {
+    if (current < target) return Math.min(target, current + delta * dt);
+    if (current > target) return Math.max(target, current - delta * dt);
+    return current;
+  };
 
-export function tileToPx(tile, size) {
-  return tile * size;
-}
+  utils.tileToPx = (tile, size) => tile * size;
+  utils.pxToTile = (px, size) => Math.floor(px / size);
 
-export function pxToTile(px, size) {
-  return Math.floor(px / size);
-}
+  utils.footTileRow = (yPx, heightPx, size) => Math.floor((yPx + heightPx) / size);
 
-// discrete integer env helpers used by collision in the game
-export function footTileRow(yPx, heightPx, size) {
-  return Math.floor((yPx + heightPx) / size);
-}
+  utils.isSolidChar = (c) => c === '#' || c === '~';
+  utils.isIceChar = (c) => c === '~';
+  utils.isSpikeChar = (c) => c === '^';
+  utils.isStarChar = (c) => c === '*';
+  utils.isFlagChar = (c) => c === 'F';
+  utils.isSpawnChar = (c) => c === 'H';
 
-export function isSolidChar(c) {
-  return c === '#' || c === '~';
-}
+  utils.runDir = (inputAxis, dir) => (inputAxis !== 0 ? inputAxis : dir);
 
-export function isIceChar(c) {
-  return c === '~';
-}
+  utils.timeDisplay = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
-export function isSpikeChar(c) {
-  return c === '^';
-}
-
-export function isStarChar(c) {
-  return c === '*';
-}
-
-export function isFlagChar(c) {
-  return c === 'F';
-}
-
-export function isSpawnChar(c) {
-  return c === 'H';
-}
-
-export function runDir(inputAxis, dir) {
-  return inputAxis !== 0 ? inputAxis : dir;
-}
-
-export function timeDisplay(sec) {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
+  global.GD = global.GD || {};
+  global.GD.utils = utils;
+})(typeof window !== 'undefined' ? window : globalThis);

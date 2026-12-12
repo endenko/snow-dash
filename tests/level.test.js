@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVEL, COLS, ROWS, TILE } from '../js/level.js';
+import { loadGlobal } from './load.js';
 
+const sandbox = loadGlobal('js/level.js');
+const LEVEL = sandbox.GD.level;
 const tiles = LEVEL.tiles;
+const COLS = LEVEL.cols, ROWS = LEVEL.rows, TILE = LEVEL.tile;
 
 test('level dimensions', () => {
   assert.equal(tiles.length, ROWS);
@@ -21,14 +24,12 @@ test('exactly one spawn and one flag', () => {
   assert.equal(flags, 1);
 });
 
-test('spawn is not on a solid tile', () => {
+test('spawn is in air above solid/empty ground', () => {
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
       if (tiles[r][c] === 'H') {
-        // must be air; below it must be solid or falling area (pit is OK below)
-        assert.equal(tiles[r][c] === 'H', true);
-        const below = r + 1 < ROWS ? tiles[r + 1][c] : null;
-        if (below) assert.equal(below === '#' || below === '~' || below === '.', true);
+        const ground = tiles[r + 1]?.[c];
+        assert.equal(ground === '#' || ground === '~' || ground === '.' || ground === undefined, true);
       }
 });
 
@@ -49,22 +50,22 @@ test('star count matches metadata', () => {
   assert.ok(count >= 8);
 });
 
-test('spikes are present and not in the pit', () => {
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+test('spikes are present and not floating in empty space', () => {
+  let n = 0;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
       if (tiles[r][c] === '^') {
-        assert.equal(r, 11, 'spikes sit above ground');
-        assert.notEqual(r + 1 < ROWS && (tiles[r + 1][c] === '.'), true, 'spikes sit on solid ground');
+        n++;
+        const below = tiles[r + 1]?.[c];
+        assert.ok(below === '#' || below === '~', `spike at ${c},${r} not above solid ground`);
       }
-    }
-  }
+  assert.ok(n >= 2);
 });
 
 test('penguin patrols fit inside ground segments', () => {
   for (const p of LEVEL.penguins) {
     assert.ok(p.colStart >= 0 && p.colStart < COLS);
     assert.ok(p.colEnd >= p.colStart && p.colEnd < COLS);
-    // both endpoints must be solid ground tiles (not pit)
     for (const c of [p.colStart, p.colEnd]) {
       const tile = tiles[p.groundRow][c];
       assert.ok(tile === '#' || tile === '~', `penguin endpoint col ${c} is ${tile}`);

@@ -1,3 +1,5 @@
+// Canvas drawing — saved to window.GD.sprites (browser / vm tests)
+(function (global) {
 // Canvas drawing — high-quality cute anime winter chibi style.
 
 const TAU = Math.PI * 2;
@@ -12,7 +14,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function drawBackground(ctx, camX, width, height, time, stars, aurora = true) {
+function drawBackground(ctx, camX, width, height, time, stars, aurora = true) {
   // sky — deep teal night with ice-blue horizon
   const g = ctx.createLinearGradient(0, 0, 0, height);
   g.addColorStop(0, '#06122b');
@@ -193,7 +195,7 @@ function drawPineTree(ctx, cx, baseY, w, h) {
 }
 
 // ---------- tiles ----------
-export function drawTile(ctx, sx, sy, char, size, time) {
+function drawTile(ctx, sx, sy, char, size, time) {
   if (char === '#') {
     // snow block — soft icy-blue body with white cap
     const g = ctx.createLinearGradient(sx, sy, sx, sy + size);
@@ -260,7 +262,7 @@ export function drawTile(ctx, sx, sy, char, size, time) {
   }
 }
 
-export function drawSpike(ctx, sx, sy, size) {
+function drawSpike(ctx, sx, sy, size) {
   for (let i = 0; i < 3; i++) {
     const x = sx + (i + 0.5) * (size / 3);
     const y = sy + size;
@@ -287,7 +289,7 @@ export function drawSpike(ctx, sx, sy, size) {
   }
 }
 
-export function drawStar(ctx, cx, cy, size, time) {
+function drawStar(ctx, cx, cy, size, time) {
   const pulse = 1 + Math.sin(time * 0.004 + cx * 0.05) * 0.2;
   const r1 = size * 0.46 * pulse, r2 = size * 0.2 * pulse;
   ctx.save();
@@ -320,7 +322,7 @@ export function drawStar(ctx, cx, cy, size, time) {
   ctx.restore();
 }
 
-export function drawFlag(ctx, x, groundY, time) {
+function drawFlag(ctx, x, groundY, time) {
   // pole
   ctx.strokeStyle = '#c9d4e8';
   ctx.lineWidth = 4.5;
@@ -366,7 +368,7 @@ export function drawFlag(ctx, x, groundY, time) {
 }
 
 // ---------- characters ----------
-export function drawPenguin(ctx, x, groundY, flip, anim, squashed) {
+function drawPenguin(ctx, x, groundY, flip, anim, squashed) {
   ctx.save();
   ctx.translate(x, groundY);
   if (flip) ctx.scale(-1, 1);
@@ -422,7 +424,7 @@ export function drawPenguin(ctx, x, groundY, flip, anim, squashed) {
 }
 
 // ---------- the chibi anime girl: white bob + big blue anime eyes ----------
-export function drawChibi(ctx, x, groundY, opts = {}) {
+function drawChibi(ctx, x, groundY, opts = {}) {
   const {
     dir = 1,
     frame = 0,
@@ -622,7 +624,7 @@ function drawLeg(ctx, halfWidth, lift, color) {
 }
 
 // ---------- snow flakes ----------
-export function makeSnowFlakes(n, w, h) {
+function makeSnowFlakes(n, w, h) {
   const flakes = [];
   for (let i = 0; i < n; i++) {
     flakes.push({
@@ -638,7 +640,7 @@ export function makeSnowFlakes(n, w, h) {
   return flakes;
 }
 
-export function drawSnowFlakes(ctx, flakes, w, h, dt, time) {
+function drawSnowFlakes(ctx, flakes, w, h, dt, time) {
   for (const f of flakes) {
     f.y += f.vy * dt;
     f.x += (f.vx + Math.sin(time * 0.0022 + f.phase) * 14) * dt;
@@ -655,7 +657,7 @@ export function drawSnowFlakes(ctx, flakes, w, h, dt, time) {
 }
 
 // ---------- particles ----------
-export function makeBurst(x, y, color, n = 10, power = 120) {
+function makeBurst(x, y, color, n = 10, power = 120) {
   const parts = [];
   for (let i = 0; i < n; i++) {
     const angle = Math.random() * TAU;
@@ -674,7 +676,7 @@ export function makeBurst(x, y, color, n = 10, power = 120) {
   return parts;
 }
 
-export function updateParticles(parts, dt) {
+function updateParticles(parts, dt) {
   for (const p of parts) {
     p.life -= dt;
     p.x += p.vx * dt;
@@ -684,7 +686,7 @@ export function updateParticles(parts, dt) {
   return parts.filter((p) => p.life > 0);
 }
 
-export function drawParticles(ctx, parts) {
+function drawParticles(ctx, parts) {
   for (const p of parts) {
     ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
     ctx.fillStyle = p.color;
@@ -692,3 +694,7 @@ export function drawParticles(ctx, parts) {
   }
   ctx.globalAlpha = 1;
 }
+
+global.GD = global.GD || {};
+global.GD.sprites = { drawBackground, drawTile, drawSpike, drawStar, drawFlag, drawPenguin, drawChibi, makeSnowFlakes, drawSnowFlakes, makeBurst, updateParticles, drawParticles };
+})(typeof window !== 'undefined' ? window : globalThis);

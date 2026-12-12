@@ -1,8 +1,10 @@
+// WebAudio synth — attaches to window.GD.audio
+(function (global) {
 // Tiny WebAudio synth — no assets needed.
 let ctx = null;
 let muted = false;
 
-export function ensureAudio() {
+function ensureAudio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) ctx = new AC();
@@ -11,8 +13,8 @@ export function ensureAudio() {
   return ctx;
 }
 
-export function setMuted(m) { muted = m; }
-export function isMuted() { return muted; }
+function setMuted(m) { muted = m; }
+function isMuted() { return muted; }
 
 function tone({ freqStart = 440, freqEnd = 440, duration = 0.15, type = 'sine', volume = 0.12, when = 0 }) {
   if (muted) return;
@@ -49,7 +51,7 @@ function noise({ duration = 0.18, volume = 0.15, when = 0 }) {
   src.start(t);
 }
 
-export const sfx = {
+var sfx = {
   jump: () => tone({ freqStart: 420, freqEnd: 720, duration: 0.16, type: 'square', volume: 0.06 }),
   coin: () => {
     tone({ freqStart: 988, freqEnd: 988, duration: 0.09, type: 'sine', volume: 0.1 });
@@ -67,3 +69,7 @@ export const sfx = {
     notes.forEach((f, i) => tone({ freqStart: f, freqEnd: f * 0.92, duration: 0.3, type: 'sine', volume: 0.11, when: i * 0.22 }));
   },
 };
+
+global.GD = global.GD || {};
+global.GD.audio = { ensureAudio, setMuted, isMuted, sfx };
+})(typeof window !== 'undefined' ? window : globalThis);
